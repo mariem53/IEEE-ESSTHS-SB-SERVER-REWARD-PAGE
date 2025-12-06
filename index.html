@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IEEE Sweet 3D Delights</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 50%, #e6f0ff 100%);
+            color: #00629b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            width: 100%;
+            max-width: 1200px;
+            padding: 25px;
+            background: linear-gradient(145deg, #ffffff, #f5f9ff);
+            border-radius: 25px;
+            backdrop-filter: blur(15px);
+            border: 2px solid #00629b;
+            box-shadow: 0 10px 30px rgba(0, 98, 155, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #00629b, #00b5e2, #00629b);
+            background-size: 300% 100%;
+            animation: shimmer 3s infinite linear;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 300% 0%; }
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #00629b, #00b5e2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 98, 155, 0.1);
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            color: #4a90e2;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 1200px;
+            gap: 40px;
+        }
+        
+        @media (min-width: 900px) {
+            .container {
+                flex-direction: row;
+                align-items: flex-start;
+            }
+        }
+        
+        .candy-selection {
+            background: linear-gradient(145deg, #ffffff, #f5f9ff);
+            border-radius: 25px;
+            padding: 30px;
+            width: 100%;
+            max-width: 500px;
+            border: 2px solid #00629b;
+            box-shadow: 0 15px 35px rgba(0, 98, 155, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .candy-selection::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0, 181, 226, 0.05) 0%, transparent 70%);
+            z-index: 0;
+        }
+        
+        .candy-selection h2 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: #00629b;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            font-weight: 700;
+            text-shadow: 0 2px 5px rgba(0, 98, 155, 0.1);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .candy-selection h2 i {
+            color: #ffffff;
+            background: #00629b;
+            padding: 12px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 98, 155, 0.3);
+        }
+        
+        .candy-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .candy-item {
+            background: linear-gradient(145deg, #ffffff, #f0f7ff);
+            border-radius: 20px;
+            padding: 25px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            box-shadow: 0 8px 20px rgba(0, 98, 155, 0.08);
+        }
+        
+        .candy-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, rgba(0, 98, 155, 0.05), transparent);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        
+        .candy-item:hover {
+            transform: translateY(-10px) scale(1.03);
+            border-color: #00629b;
+            box-shadow: 0 15px 30px rgba(0, 98, 155, 0.15);
+        }
+        
+        .candy-item:hover::before {
+            opacity: 1;
+        }
+        
+        .candy-item.selected {
+            border-color: #00b5e2;
+            background: linear-gradient(145deg, #e6f7ff, #f0faff);
+            box-shadow: 0 15px 30px rgba(0, 181, 226, 0.2), inset 0 0 20px rgba(0, 181, 226, 0.1);
+        }
+        
+        .candy-item.selected::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 30px;
+            height: 30px;
+            background: #00629b;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(0, 98, 155, 0.8);
+        }
+        
+        .candy-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 5px 10px rgba(0, 98, 155, 0.15));
+            transition: all 0.4s ease;
+        }
+        
+        .candy-item:hover .candy-icon {
+            transform: scale(1.1) rotate(10deg);
+        }
+        
+        .candy-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-align: center;
+            letter-spacing: 0.5px;
+            color: #00629b;
+        }
+        
+        .instructions {
+            background: linear-gradient(145deg, rgba(0, 98, 155, 0.08), rgba(0, 181, 226, 0.05));
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #4a90e2;
+            border-left: 5px solid #00b5e2;
+            box-shadow: 0 8px 20px rgba(0, 98, 155, 0.05);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .instructions i {
+            color: #00629b;
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .viewer-container {
+            flex: 1;
+            width: 100%;
+            max-width: 700px;
+            height: 550px;
+            background: linear-gradient(145deg, #ffffff, #f5f9ff);
+            border-radius: 25px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 98, 155, 0.15);
+            border: 2px solid #00629b;
+        }
+        
+        #candy-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 20px;
+            margin-top: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .control-btn {
+            background: linear-gradient(135deg, #00629b 0%, #00b5e2 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0, 98, 155, 0.3);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .control-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #00b5e2 0%, #00629b 100%);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .control-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 98, 155, 0.4);
+        }
+        
+        .control-btn:hover::before {
+            opacity: 1;
+        }
+        
+        .control-btn:active {
+            transform: translateY(2px);
+        }
+        
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            color: #4a90e2;
+            font-size: 1rem;
+            width: 100%;
+            max-width: 1200px;
+            padding-top: 30px;
+            border-top: 2px solid rgba(0, 98, 155, 0.1);
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.5rem;
+            color: #00629b;
+            text-align: center;
+            z-index: 10;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(0, 98, 155, 0.1);
+            border-radius: 50%;
+            border-top-color: #00629b;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .candy-effects {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        
+        .effect-particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 181, 226, 0.8), transparent);
+            box-shadow: 0 0 20px rgba(0, 181, 226, 0.5);
+            animation: float 15s infinite linear;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(100vh) translateX(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) translateX(100px) rotate(360deg); opacity: 0; }
+        }
+        
+        /* Enhanced responsive design */
+        @media (max-width: 900px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .candy-selection, .viewer-container {
+                max-width: 100%;
+            }
+            
+            .viewer-container {
+                height: 450px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            .candy-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .candy-selection h2 {
+                font-size: 1.7rem;
+            }
+        }
+        
+        .ieee-logo {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .ieee-logo i {
+            font-size: 3rem;
+            color: #00629b;
+            filter: drop-shadow(0 2px 5px rgba(0, 98, 155, 0.2));
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="candy-effects" id="candy-effects"></div>
+    
+    <div class="header">
+        <div class="ieee-logo">
+            <i class="fas fa-cogs"></i>
+        </div>
+        <h1><i class="fas fa-heart"></i> IEEE ESSTHS SB SERVER CANDY REWARD</h1>
+        <p class="subtitle"> THANK YOU </p>
+    </div>
+    
+    <div class="container">
+        <div class="candy-selection">
+            <h2><i class="fas fa-microchip"></i> Select Your Candy</h2>
+            <div class="candy-grid">
+                <div class="candy-item" data-candy="lollipop">
+                    <div class="candy-icon" style="color: #00629b;">
+                        <i class="fas fa-candy-cane"></i>
+                    </div>
+                    <div class="candy-name">IEEE Blue Lollipop</div>
+                </div>
+                
+                <div class="candy-item" data-candy="gummy">
+                    <div class="candy-icon" style="color: #00b5e2;">
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <div class="candy-name">Technical Gummy Bear</div>
+                </div>
+                
+                <div class="candy-item" data-candy="chocolate">
+                    <div class="candy-icon" style="color: #4a90e2;">
+                        <i class="fas fa-cube"></i>
+                    </div>
+                    <div class="candy-name">Engineering Chocolate</div>
+                </div>
+                
+                <div class="candy-item" data-candy="jellybean">
+                    <div class="candy-icon" style="color: #7bb3e8;">
+                        <i class="fas fa-egg"></i>
+                    </div>
+                    <div class="candy-name">Innovation Jelly Bean</div>
+                </div>
+            </div>
+            
+            <div class="instructions">
+                <p><i class="fas fa-mouse-pointer"></i> Click on any candy above to reveal it in 3D</p>
+                <p><i class="fas fa-arrows-alt"></i> Drag to rotate • Scroll to zoom • Enjoy the technical view!</p>
+            </div>
+            
+            <div class="controls">
+                <button class="control-btn" id="spin-btn">
+                    <i class="fas fa-sync-alt"></i> Auto Rotate
+                </button>
+            </div>
+        </div>
+        
+        <div class="viewer-container">
+            <div class="loading" id="loading-text">
+                <div class="loading-spinner"></div>
+                <div>Initializing 3D renderer...</div>
+            </div>
+            <canvas id="candy-canvas"></canvas>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>Designed with ❤️ • IEEE ESSTHS SB SERVER</p>
+    </div>
+
+    <script>
+        // Global variables
+        let scene, camera, renderer, candyObject = null;
+        let isSpinning = true;
+        let mouseDown = false;
+        let mouseX = 0, mouseY = 0;
+        let targetRotationX = 0, targetRotationY = 0;
+        let currentCandy = 'lollipop';
+        
+        // IEEE color palette
+        const ieeeColors = {
+            primary: 0x00629b,    // IEEE Blue
+            secondary: 0x00b5e2,  // IEEE Light Blue
+            accent: 0x4a90e2,     // Medium Blue
+            light: 0x7bb3e8,      // Light Blue
+            white: 0xffffff       // White
+        };
+        
+        // Candy data with IEEE colors
+        const candyData = {
+            lollipop: {
+                title: "IEEE Blue Lollipop",
+                color: ieeeColors.primary,
+                secondaryColor: ieeeColors.white,
+                shape: 'sphere'
+            },
+            gummy: {
+                title: "Technical Gummy Bear",
+                color: ieeeColors.secondary,
+                secondaryColor: ieeeColors.primary,
+                shape: 'bear'
+            },
+            chocolate: {
+                title: "Engineering Chocolate",
+                color: ieeeColors.accent,
+                secondaryColor: ieeeColors.primary,
+                shape: 'box'
+            },
+            jellybean: {
+                title: "Innovation Jelly Bean",
+                color: ieeeColors.light,
+                secondaryColor: ieeeColors.white,
+                shape: 'bean'
+            }
+        };
+        
+        // Create floating particles
+        function createFloatingParticles() {
+            const effectsContainer = document.getElementById('candy-effects');
+            const particleCount = 15;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('effect-particle');
+                
+                // Random size and position
+                const size = Math.random() * 15 + 5;
+                const left = Math.random() * 100;
+                const delay = Math.random() * 15;
+                const duration = Math.random() * 10 + 15;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${left}%`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.animationDuration = `${duration}s`;
+                
+                // IEEE blue colors
+                const colors = ['#00629b', '#00b5e2', '#4a90e2', '#7bb3e8'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.background = `radial-gradient(circle, ${color}, transparent)`;
+                particle.style.boxShadow = `0 0 10px ${color}`;
+                
+                effectsContainer.appendChild(particle);
+            }
+        }
+        
+        // Initialize Three.js scene
+        function initThreeJS() {
+            // Create the scene with white background
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf8fbff);
+            
+            // Create the camera
+            camera = new THREE.PerspectiveCamera(60, 700 / 550, 0.1, 1000);
+            camera.position.z = 5;
+            
+            // Create the renderer
+            renderer = new THREE.WebGLRenderer({ 
+                canvas: document.getElementById('candy-canvas'), 
+                antialias: true,
+                alpha: true 
+            });
+            renderer.setSize(700, 550);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.setPixelRatio(window.devicePixelRatio);
+            
+            // Add enhanced lighting (white/blue theme)
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+            
+            const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            directionalLight.position.set(5, 10, 7);
+            directionalLight.castShadow = true;
+            directionalLight.shadow.camera.left = -10;
+            directionalLight.shadow.camera.right = 10;
+            directionalLight.shadow.camera.top = 10;
+            directionalLight.shadow.camera.bottom = -10;
+            scene.add(directionalLight);
+            
+            // Add blue accent lights
+            const pointLight1 = new THREE.PointLight(ieeeColors.primary, 0.5, 25);
+            pointLight1.position.set(-5, -5, 5);
+            scene.add(pointLight1);
+            
+            const pointLight2 = new THREE.PointLight(ieeeColors.secondary, 0.4, 25);
+            pointLight2.position.set(5, 5, 5);
+            scene.add(pointLight2);
+            
+            // Add a white reflective ground
+            const planeGeometry = new THREE.PlaneGeometry(30, 30);
+            const planeMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0xf0f7ff,
+                metalness: 0.3,
+                roughness: 0.2,
+                envMapIntensity: 0.5
+            });
+            const plane = new THREE.Mesh(planeGeometry, planeMaterial);
+            plane.rotation.x = -Math.PI / 2;
+            plane.position.y = -2;
+            plane.receiveShadow = true;
+            scene.add(plane);
+            
+            // Add a subtle grid pattern to the ground (IEEE style)
+            const gridHelper = new THREE.GridHelper(30, 30, ieeeColors.primary, ieeeColors.secondary);
+            gridHelper.position.y = -1.99;
+            scene.add(gridHelper);
+            
+            // Add floating geometric shapes in background (IEEE theme)
+            const torusGeometry = new THREE.TorusGeometry(8, 1, 8, 50);
+            const torusMaterial = new THREE.MeshBasicMaterial({ 
+                color: ieeeColors.secondary, 
+                transparent: true, 
+                opacity: 0.05 
+            });
+            const torus = new THREE.Mesh(torusGeometry, torusMaterial);
+            torus.position.set(10, 5, -15);
+            scene.add(torus);
+            
+            const sphereGeometry = new THREE.SphereGeometry(5, 16, 16);
+            const sphereMaterial = new THREE.MeshBasicMaterial({ 
+                color: ieeeColors.primary, 
+                transparent: true, 
+                opacity: 0.03 
+            });
+            const sphere = new THREE.Mesh(sphereGeometry, sphereMaterial);
+            sphere.position.set(-10, 3, -20);
+            scene.add(sphere);
+            
+            // Event handlers for mouse controls
+            const canvas = document.getElementById('candy-canvas');
+            
+            canvas.addEventListener('mousedown', function(event) {
+                mouseDown = true;
+                mouseX = event.clientX;
+                mouseY = event.clientY;
+            });
+            
+            canvas.addEventListener('mousemove', function(event) {
+                if (mouseDown && candyObject) {
+                    targetRotationY = (event.clientX - mouseX) * 0.01;
+                    targetRotationX = (event.clientY - mouseY) * 0.01;
+                }
+            });
+            
+            canvas.addEventListener('mouseup', function() {
+                mouseDown = false;
+            });
+            
+            canvas.addEventListener('wheel', function(event) {
+                camera.position.z += event.deltaY * 0.01;
+                camera.position.z = Math.max(3, Math.min(15, camera.position.z));
+            });
+            
+            // Create the first candy
+            createCandy(currentCandy);
+            
+            // Hide loading text
+            setTimeout(() => {
+                document.getElementById('loading-text').classList.add('hidden');
+            }, 1500);
+            
+            // Start animation
+            animate();
+        }
+        
+        // Create a 3D candy
+        function createCandy(type) {
+            // Remove old candy if it exists
+            if (candyObject) {
+                scene.remove(candyObject);
+            }
+            
+            const data = candyData[type];
+            
+            // Create a group for the candy
+            candyObject = new THREE.Group();
+            
+            // Create the main shape according to type
+            let geometry, material;
+            
+            switch(data.shape) {
+                case 'sphere':
+                    geometry = new THREE.SphereGeometry(1, 64, 64);
+                    break;
+                case 'box':
+                    geometry = new THREE.BoxGeometry(1.5, 1.5, 1.5);
+                    break;
+                case 'bean':
+                    geometry = new THREE.SphereGeometry(1, 64, 64);
+                    break;
+                case 'bear':
+                    // Create a bear with multiple spheres
+                    createBearShape(candyObject, data.color, data.secondaryColor);
+                    break;
+            }
+            
+            // If it's not a bear (which is created differently)
+            if (data.shape !== 'bear') {
+                material = new THREE.MeshStandardMaterial({ 
+                    color: data.color,
+                    metalness: 0.6,
+                    roughness: 0.1,
+                    emissive: data.color,
+                    emissiveIntensity: 0.1,
+                    envMapIntensity: 1
+                });
+                
+                const mainShape = new THREE.Mesh(geometry, material);
+                mainShape.castShadow = true;
+                mainShape.receiveShadow = true;
+                candyObject.add(mainShape);
+                
+                // Add details according to type
+                if (type === 'lollipop') {
+                    // Add a white stick
+                    const stickGeometry = new THREE.CylinderGeometry(0.1, 0.1, 3, 16);
+                    const stickMaterial = new THREE.MeshStandardMaterial({ 
+                        color: ieeeColors.white,
+                        metalness: 0.3,
+                        roughness: 0.4
+                    });
+                    const stick = new THREE.Mesh(stickGeometry, stickMaterial);
+                    stick.position.y = -2;
+                    stick.castShadow = true;
+                    candyObject.add(stick);
+                    
+                    // Add IEEE blue and white stripes on the candy
+                    const stripeColors = [ieeeColors.primary, ieeeColors.white, ieeeColors.secondary, ieeeColors.white, ieeeColors.accent];
+                    for (let i = 0; i < 5; i++) {
+                        const stripeGeometry = new THREE.TorusGeometry(1.05, 0.07, 8, 64, i * Math.PI/2.5);
+                        const stripeMaterial = new THREE.MeshStandardMaterial({ 
+                            color: stripeColors[i],
+                            metalness: 0.7,
+                            roughness: 0.1,
+                            emissive: stripeColors[i],
+                            emissiveIntensity: 0.1
+                        });
+                        const stripe = new THREE.Mesh(stripeGeometry, stripeMaterial);
+                        candyObject.add(stripe);
+                    }
+                    
+                    // Add a glossy top
+                    const topGeometry = new THREE.SphereGeometry(1.02, 32, 32, 0, Math.PI * 2, 0, Math.PI / 2);
+                    const topMaterial = new THREE.MeshBasicMaterial({
+                        color: ieeeColors.white,
+                        transparent: true,
+                        opacity: 0.3
+                    });
+                    const top = new THREE.Mesh(topGeometry, topMaterial);
+                    top.position.y = 0.5;
+                    candyObject.add(top);
+                    
+                } else if (type === 'jellybean') {
+                    // Scale the main shape to look like a jelly bean
+                    mainShape.scale.set(1.5, 0.8, 1);
+                    
+                    // Add sugar coating effect
+                    const coatingGeometry = new THREE.SphereGeometry(1.05, 64, 64);
+                    const coatingMaterial = new THREE.MeshStandardMaterial({
+                        color: ieeeColors.white,
+                        metalness: 0.9,
+                        roughness: 0.05,
+                        transparent: true,
+                        opacity: 0.3
+                    });
+                    const coating = new THREE.Mesh(coatingGeometry, coatingMaterial);
+                    coating.scale.set(1.5, 0.8, 1);
+                    candyObject.add(coating);
+                    
+                    // Add sparkling sugar crystals
+                    const crystalGeometry = new THREE.SphereGeometry(0.08, 16, 16);
+                    const crystalMaterial = new THREE.MeshStandardMaterial({ 
+                        color: ieeeColors.white,
+                        emissive: ieeeColors.white,
+                        emissiveIntensity: 0.8
+                    });
+                    
+                    for (let i = 0; i < 20; i++) {
+                        const crystal = new THREE.Mesh(crystalGeometry, crystalMaterial);
+                        
+                        // Place crystals on the surface of the jelly bean
+                        const theta = Math.random() * Math.PI * 2;
+                        const phi = Math.acos(2 * Math.random() - 1);
+                        
+                        crystal.position.set(
+                            1.5 * Math.sin(phi) * Math.cos(theta),
+                            0.8 * Math.sin(phi) * Math.sin(theta),
+                            Math.cos(phi)
+                        );
+                        
+                        candyObject.add(crystal);
+                    }
+                    
+                    // Add shine effect
+                    const shineGeometry = new THREE.SphereGeometry(1.08, 32, 32, 0, Math.PI * 2, 0, Math.PI / 3);
+                    const shineMaterial = new THREE.MeshBasicMaterial({
+                        color: ieeeColors.white,
+                        transparent: true,
+                        opacity: 0.4
+                    });
+                    const shine = new THREE.Mesh(shineGeometry, shineMaterial);
+                    shine.scale.set(1.5, 0.8, 1);
+                    shine.position.y = 0.3;
+                    shine.rotation.x = Math.PI / 4;
+                    candyObject.add(shine);
+                    
+                } else if (type === 'chocolate') {
+                    // Add chocolate texture
+                    const detailGeometry = new THREE.BoxGeometry(1.55, 0.1, 1.55);
+                    const detailMaterial = new THREE.MeshStandardMaterial({ 
+                        color: data.secondaryColor,
+                        metalness: 0.8,
+                        roughness: 0.2
+                    });
+                    const detail = new THREE.Mesh(detailGeometry, detailMaterial);
+                    detail.position.y = 0.8;
+                    candyObject.add(detail);
+                    
+                    // Add IEEE logo pattern
+                    const logoGeometry = new THREE.PlaneGeometry(0.6, 0.6);
+                    const logoMaterial = new THREE.MeshBasicMaterial({
+                        color: ieeeColors.white,
+                        transparent: true,
+                        opacity: 0.7
+                    });
+                    const logo = new THREE.Mesh(logoGeometry, logoMaterial);
+                    logo.position.set(0, 0.9, 0.5);
+                    logo.rotation.x = -Math.PI / 6;
+                    candyObject.add(logo);
+                    
+                    // Add a glossy sheen
+                    const sheenGeometry = new THREE.PlaneGeometry(0.8, 0.8);
+                    const sheenMaterial = new THREE.MeshBasicMaterial({
+                        color: ieeeColors.white,
+                        transparent: true,
+                        opacity: 0.3,
+                        side: THREE.DoubleSide
+                    });
+                    const sheen = new THREE.Mesh(sheenGeometry, sheenMaterial);
+                    sheen.position.set(0.5, 1, 0.5);
+                    sheen.rotation.x = -Math.PI / 4;
+                    candyObject.add(sheen);
+                }
+            }
+            
+            // Add the candy to the scene
+            scene.add(candyObject);
+            
+            // Update visual selection
+            updateCandySelection(type);
+        }
+        
+        // Create the bear shape
+        function createBearShape(group, color, secondaryColor) {
+            const material = new THREE.MeshStandardMaterial({ 
+                color: color,
+                metalness: 0.5,
+                roughness: 0.1,
+                emissive: color,
+                emissiveIntensity: 0.1
+            });
+            
+            // Body
+            const bodyGeometry = new THREE.SphereGeometry(0.9, 64, 64);
+            const body = new THREE.Mesh(bodyGeometry, material);
+            body.castShadow = true;
+            body.receiveShadow = true;
+            group.add(body);
+            
+            // Head
+            const headGeometry = new THREE.SphereGeometry(0.6, 64, 64);
+            const head = new THREE.Mesh(headGeometry, material);
+            head.position.y = 1.2;
+            head.castShadow = true;
+            group.add(head);
+            
+            // Ears
+            const earGeometry = new THREE.SphereGeometry(0.2, 32, 32);
+            const ear1 = new THREE.Mesh(earGeometry, material);
+            ear1.position.set(0.4, 1.5, 0.4);
+            group.add(ear1);
+            
+            const ear2 = new THREE.Mesh(earGeometry, material);
+            ear2.position.set(-0.4, 1.5, 0.4);
+            group.add(ear2);
+            
+            // Eyes (look like small gears - technical theme)
+            const eyeGeometry = new THREE.TorusGeometry(0.08, 0.03, 8, 16);
+            const eyeMaterial = new THREE.MeshStandardMaterial({ 
+                color: secondaryColor,
+                emissive: secondaryColor,
+                emissiveIntensity: 0.3
+            });
+            const eye1 = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            eye1.position.set(0.2, 1.3, 0.5);
+            eye1.rotation.x = Math.PI / 2;
+            group.add(eye1);
+            
+            const eye2 = new THREE.Mesh(eyeGeometry, eyeMaterial);
+            eye2.position.set(-0.2, 1.3, 0.5);
+            eye2.rotation.x = Math.PI / 2;
+            group.add(eye2);
+            
+            // Nose (circuit board style)
+            const noseGeometry = new THREE.BoxGeometry(0.15, 0.1, 0.15);
+            const noseMaterial = new THREE.MeshStandardMaterial({ 
+                color: secondaryColor,
+                emissive: secondaryColor,
+                emissiveIntensity: 0.4
+            });
+            const nose = new THREE.Mesh(noseGeometry, noseMaterial);
+            nose.position.set(0, 1.1, 0.6);
+            group.add(nose);
+            
+            // Bow tie with IEEE colors
+            const bowGeometry = new THREE.BoxGeometry(0.4, 0.2, 0.1);
+            const bowMaterial = new THREE.MeshStandardMaterial({ 
+                color: secondaryColor,
+                metalness: 0.6,
+                roughness: 0.2
+            });
+            const bow = new THREE.Mesh(bowGeometry, bowMaterial);
+            bow.position.set(0, 0.3, 0.9);
+            group.add(bow);
+        }
+        
+        // Update candy selection
+        function updateCandySelection(type) {
+            // Update visual selection
+            document.querySelectorAll('.candy-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            
+            document.querySelector(`.candy-item[data-candy="${type}"]`).classList.add('selected');
+        }
+        
+        // Animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            if (candyObject) {
+                if (isSpinning && !mouseDown) {
+                    // Smooth automatic rotation
+                    candyObject.rotation.y += 0.01;
+                    candyObject.rotation.x += 0.003;
+                } else if (mouseDown) {
+                    // Mouse-controlled rotation
+                    candyObject.rotation.y += targetRotationY;
+                    candyObject.rotation.x += targetRotationX;
+                    
+                    // Reset target values
+                    targetRotationX = 0;
+                    targetRotationY = 0;
+                    
+                    // Update mouse position
+                    mouseX += targetRotationY * 100;
+                    mouseY += targetRotationX * 100;
+                }
+                
+                // Add a subtle floating effect
+                candyObject.position.y = Math.sin(Date.now() * 0.001) * 0.1;
+            }
+            
+            renderer.render(scene, camera);
+        }
+        
+        // Initialization when the page is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            // Create floating particles
+            createFloatingParticles();
+            
+            // Initialize Three.js
+            initThreeJS();
+            
+            // Event handlers for candy buttons
+            document.querySelectorAll('.candy-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    const candyType = this.getAttribute('data-candy');
+                    currentCandy = candyType;
+                    createCandy(candyType);
+                    
+                    // Activate automatic rotation
+                    isSpinning = true;
+                    document.getElementById('spin-btn').innerHTML = '<i class="fas fa-sync-alt"></i> Auto Rotate';
+                    
+                    // Reset camera
+                    camera.position.z = 5;
+                    
+                    // Play a subtle click effect
+                    this.style.transform = 'translateY(-10px) scale(1.05)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(-10px) scale(1.03)';
+                    }, 150);
+                });
+            });
+            
+            // Handler for rotation button
+            document.getElementById('spin-btn').addEventListener('click', function() {
+                isSpinning = !isSpinning;
+                if (isSpinning) {
+                    this.innerHTML = '<i class="fas fa-sync-alt"></i> Auto Rotate';
+                } else {
+                    this.innerHTML = '<i class="fas fa-pause"></i> Paused';
+                }
+            });
+            
+            // Make the candy rotate automatically at start
+            isSpinning = true;
+        });
+    </script>
+</body>
+</html>
